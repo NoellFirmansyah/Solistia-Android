@@ -7,7 +7,7 @@
 //   <files>/user/...                  saves
 //   <files>/config.txt                optional: resolution=WxH
 #include <aaudio/AAudio.h>
-#include <android/api-level.h>
+#include <nx/android_api_level.h>
 #include <android/log.h>
 #include <android/native_window.h>
 #include <android/window.h>
@@ -980,7 +980,7 @@ void hide_system_bars(JNIEnv* env, jobject activity) {
     bool hid = false;
     // InsetsController.setSystemBarsBehavior() was added in API 30; some Android 10 (API 29) ROMs expose an internal
     // getInsetsController() without that method, causing NoSuchMethodError / CheckJNI abort if called unconditionally.
-    if (android_get_device_api_level() >= 30) {
+    if (nx_android_api_level() >= 30) {
         jmethodID get_ctl = env->GetMethodID(winc, "getInsetsController", "()Landroid/view/WindowInsetsController;");
         if (env->ExceptionCheck()) env->ExceptionClear(), get_ctl = nullptr;
         jobject ctl = get_ctl ? env->CallObjectMethod(window, get_ctl) : nullptr;
@@ -1277,7 +1277,7 @@ struct Vibration {
     }
 
     bool init() {
-        sdk = android_get_device_api_level();
+        sdk = nx_android_api_level();
         jobject act = g_activity->clazz;
         jclass act_class = env->GetObjectClass(act);
         jmethodID get_service = method(act_class, "getSystemService", "(Ljava/lang/String;)Ljava/lang/Object;");

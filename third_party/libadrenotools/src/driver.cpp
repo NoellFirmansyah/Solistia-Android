@@ -8,7 +8,7 @@
 #include <sys/mman.h>
 #include <dlfcn.h>
 #include <fcntl.h>
-#include <android/api-level.h>
+#include <nx/android_api_level.h>
 #include <android/log.h>
 #include <android_linker_ns.h>
 #include "hook/kgsl.h"
@@ -22,7 +22,7 @@ void *adrenotools_open_libvulkan(int dlopenFlags, int featureFlags, const char *
         return nullptr;
 
     // Always use memfd on Q+ since it's guaranteed to work
-    if (android_get_device_api_level() >= 29)
+    if (nx_android_api_level() >= 29)
         tmpLibDir = nullptr;
 
     // Verify that params for specific features are only passed if they are enabled

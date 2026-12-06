@@ -1,0 +1,82 @@
+name: Android 9 APK
+
+on:
+  push:
+    branches:
+      - android-9-compat
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install system dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y cmake ninja-build zip unzip curl patch zlib1g-dev
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android SDK components
+        run: |
+          yes | sdkmanager --licenses
+          sdkmanager \
+            "platform-tools" \
+            "platforms;android-35" \
+            "build-tools;35.0.0" \
+            "ndk;28.2.13676358"
+
+      - name: Configure Android toolchain
+        run: |
+          NDK="$ANDROID_HOME/ndk/28.2.13676358"
+          echo "ANDROID_NDK_HOME=$NDK" >> "$GITHUB_ENV"
+          echo "ANDROID_NDK_ROOT=$NDK" >> "$GITHUB_ENV"
+          echo "VULKAN_SDK=$NDK/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr" >> "$GITHUB_ENV"
+
+      - name: Build SPIR-V harness
+        run: |
+          chmod +x tools/maxwell/build_harness_android.sh
+          bash tools/maxwell/build_harness_android.sh
+
+      - name: Inspect harness dependencies
+        run: |
+          HARNESS="private/build/spirv_harness_android/libspirvharness.so"
+          READELF="$ANDROID_NDK_HOME/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-readelf"
+
+          test -f "$HARNESS"
+          "$READELF" -d "$HARNESS" | grep NEEDED || true
+
+          if "$READELF" -d "$HARNESS" | grep -E 'Shared library: \[lib(ssl|crypto)\.so'; then
+            echo "::error::Harness membutuhkan OpenSSL yang belum dikemas ke APK."
+            exit 1
+          fi
+
+      - name: Build Android APK
+        run: |
+          bash android/build_apk.sh --game octopath2 --nce --release
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Solistia-Android9
+          path: private/octopath2/apk_nce/octopath2.apk
+          if-no-files-found: error

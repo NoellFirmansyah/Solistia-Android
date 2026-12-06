@@ -16,4 +16,4 @@ add_library(linkernsbypass STATIC ${SOURCES})
 
 target_compile_options(linkernsbypass PRIVATE -Wall -Wextra)
 target_link_libraries(linkernsbypass android dl)
-target_include_directories(linkernsbypass PUBLIC .)
+target_include_directories(linkernsbypass PUBLIC . "${CMAKE_SOURCE_DIR}/runtime/include")
