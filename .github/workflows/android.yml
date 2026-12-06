@@ -50,7 +50,11 @@ jobs:
           NDK="$ANDROID_HOME/ndk/28.2.13676358"
           echo "ANDROID_NDK_HOME=$NDK" >> "$GITHUB_ENV"
           echo "ANDROID_NDK_ROOT=$NDK" >> "$GITHUB_ENV"
-          echo "VULKAN_SDK=$NDK/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr" >> "$GITHUB_ENV"
+          VULKAN="$RUNNER_TEMP/Vulkan-Headers"
+          git clone --depth 1 --branch vulkan-sdk-1.4.357.0 \
+            https://github.com/KhronosGroup/Vulkan-Headers.git "$VULKAN"
+          test -f "$VULKAN/include/vulkan/vulkan.h"
+          echo "VULKAN_SDK=$VULKAN" >> "$GITHUB_ENV"
 
       - name: Build SPIR-V harness
         run: |
