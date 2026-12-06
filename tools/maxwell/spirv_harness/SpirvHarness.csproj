@@ -5,7 +5,7 @@
        private/third_party/ryubing, with the patches in translator/ applied to copies of the files they touch. -->
 
   <PropertyGroup>
-    <OutputType>Exe</OutputType>
+    <OutputType>Library</OutputType>
     <TargetFramework>net10.0</TargetFramework>
     <Nullable>disable</Nullable>
     <ImplicitUsings>disable</ImplicitUsings>
